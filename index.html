@@ -16,9 +16,9 @@
       <canvas id="world" aria-label="Вертикальная башня с падающими шариками"></canvas>
       <div class="hud"><span class="pill" id="cameraLabel">КАМЕРА · СВОБОДНАЯ</span><span class="pill" id="zoomLabel">100%</span></div>
       <div class="controls">
-        <button id="zoomOut" aria-label="Отдалить">−</button><button id="zoomIn" aria-label="Приблизить">+</button><button id="fit" title="Показать всю карту">⌗</button>
+        <button id="cameraFree" title="Свободная камера">✥</button><button id="cameraLeader" title="Следить за лидером">★</button><button id="cameraAll" title="Показать всю карту">⌗</button><button id="zoomOut" aria-label="Отдалить">−</button><button id="zoomIn" aria-label="Приблизить">+</button>
       </div>
-      <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1><span id="participantCount">8 265</span> <span>УЧАСТНИКОВ</span></h1><p>Вертикальная башня. 8 265 настоящих участников. Один случайный победитель.</p><button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Подключены реальные TikTok-профили и аватарки</small></div></div>
+      <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1><span id="participantCount">8 265</span> <span>УЧАСТНИКОВ</span></h1><p>Выживание: побеждает последний оставшийся. Гонка: побеждает первый, кто пересечёт финиш.</p><button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Подключены реальные TikTok-профили и аватарки</small></div></div>
       <div class="avatar-loader" id="avatarLoader">
         <div class="loader-card">
           <div class="loader-orbit">●</div>
@@ -31,9 +31,9 @@
       <div class="winner hidden" id="winner"><div class="winner-card"><div class="winner-crown">✦</div><div class="eyebrow">THE LUCKY ONE</div><h2>ПОБЕДИТЕЛЬ</h2><div class="winner-avatar" id="winnerAvatar">?</div><b id="winnerName">Участник</b><small id="winnerId"></small><button class="primary" id="closeWinner">ИССЛЕДОВАТЬ КАРТУ</button></div></div>
     </section>
     <footer class="toolbar">
-      <label>КАМЕРА <select id="cameraMode"><option value="free">Свободная</option><option value="last">Первый в падении</option><option value="first">Первый участник</option><option value="leaders">Первые в падении</option><option value="all">Вся карта</option></select></label>
+      <label>РЕЖИМ <select id="gameMode"><option value="survival">Выживание</option><option value="race">Гонка — первый на финише</option></select></label><label>КАМЕРА <select id="cameraMode"><option value="free">Свободная</option><option value="leader">Лидер гонки</option><option value="all">Вся карта</option></select></label>
       <label class="check"><input type="checkbox" id="allowFly" checked> Падение</label>
-      <label>СКОРОСТЬ <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <label class="speed-control">СКОРОСТЬ <input id="speed" type="range" min="0.01" max="4" step="0.01" value="1"><b id="speedValue">1.00×</b></label>
       <button id="startGameBottom" class="primary start-bottom" disabled>▶ ЗАПУСК ИГРЫ</button><button id="pause" class="ghost" disabled>ПАУЗА</button><button id="reset" class="ghost">СБРОС</button>
     </footer>
   </main>
@@ -45,7 +45,7 @@
     <div class="log-list" id="logList"><div class="empty">События появятся после запуска</div></div>
   </aside>
   <aside class="panel top-panel" id="topPanel">
-    <div class="panel-head"><div><b>TOP 50</b><small>Первые 50 профилей из списка подписчиков</small></div><button class="close" data-close="topPanel">×</button></div>
+    <div class="panel-head"><div><b>TOP 50</b><small>Первые 50, кто первым выбыл или дошёл до финиша</small></div><button class="close" data-close="topPanel">×</button></div>
     <input id="topSearch" class="search" placeholder="Найти участника">
     <div class="top-list" id="topList"></div>
   </aside>
