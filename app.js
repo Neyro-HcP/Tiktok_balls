@@ -95,10 +95,12 @@ function step(dt){
   if(b.x<R+24){b.x=R+24;b.vx=Math.abs(b.vx)*.72;}
   if(b.x>W-R-24){b.x=W-R-24;b.vx=-Math.abs(b.vx)*.72;}
   // Local obstacle windows: only inspect nearby pins and one/two paddles.
-  const row=Math.floor((b.y-520)/405);
+  const row=Math.floor((b.y-520)/405),col=Math.floor((b.x-75)/69);
   for(let rr=Math.max(0,row-1);rr<=Math.min(10,row+1);rr++){
    const base=rr*39;
-   for(let k=base;k<base+39;k++){const p=pins[k];if(p&&Math.abs(p.y-b.y)<95&&Math.abs(p.x-b.x)<75)collidePin(b,p);}
+   for(let pr=0;pr<3;pr++)for(let pc=Math.max(0,col-2);pc<=Math.min(12,col+2);pc++){
+    const p=pins[base+pr*13+pc];if(p&&Math.abs(p.y-b.y)<95&&Math.abs(p.x-b.x)<75)collidePin(b,p);
+   }
    const p=paddles[rr];if(p&&Math.abs(p.y-b.y)<p.len*.6+25)collidePaddle(b,p);
   }
   if(b.y>H-85){if(Math.random()<.999)eliminate(b,"Финишная воронка");else{finish(b);return;}}
