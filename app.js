@@ -218,7 +218,7 @@ function frame(now){
  if(!paused){acc+=real*speed;const fixed=1/20;let n=0;while(acc>=fixed&&n<2){step(fixed);acc-=fixed;n++;}if(elapsed>0&&Math.floor(elapsed*3)!==Math.floor((elapsed-real)*3)){updateStats();}}
  draw();raf=requestAnimationFrame(frame);
 }
-function start(){if(running||!participants.length)return;running=true;paused=false;finished=false;elapsed=0;acc=0;last=performance.now();mode="last";$("cameraMode").value="last";$("welcome").classList.add("hidden");$("winner").classList.add("hidden");$("status").textContent="LIVE";$("pause").disabled=false;$("pause").textContent="ПАУЗА";raf=requestAnimationFrame(frame);}
+function start(){if(running||!participants.length)return;running=true;paused=false;finished=false;elapsed=0;acc=0;last=performance.now();mode="last";$("cameraMode").value="last";$("avatarLoader").classList.add("hidden");$("welcome").classList.add("hidden");$("winner").classList.add("hidden");$("status").textContent="LIVE";$("pause").disabled=false;$("pause").textContent="ПАУЗА";raf=requestAnimationFrame(frame);}
 function reset(){running=false;paused=false;finished=false;cancelAnimationFrame(raf);elapsed=0;makeBalls();$("status").textContent="ГОТОВО";$("pause").disabled=true;$("pause").textContent="ПАУЗА";$("winner").classList.add("hidden");$("welcome").classList.remove("hidden");cam={x:W/2,y:360,zoom:.65};draw();}
 function zoom(f,x=size().w/2,y=size().h/2){const p=screenToWorld(x,y);cam.zoom=clamp(cam.zoom*f,.12,3.2);const q=screenToWorld(x,y);cam.x+=p.x-q.x;cam.y+=p.y-q.y;draw();}
 function fit(){const s=size();cam.zoom=Math.min(s.w/W,s.h/H)*.92;cam.x=W/2;cam.y=H/2;draw();}
