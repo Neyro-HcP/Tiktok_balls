@@ -98,7 +98,7 @@ function draw(){
   ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 8px system-ui";
   for(const ball of visible){ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.fillStyle=ball.color;ctx.fill();ctx.fillStyle="#101827";ctx.fillText((ball.name||"?")[0].toUpperCase(),ball.x,ball.y);}
  }
- if(cam.zoom>1.28&&visible.length<=150){ctx.textAlign="left";ctx.textBaseline="middle";ctx.font="bold 10px system-ui";
+ if(cam.zoom>1.3&&visible.length<=450){ctx.textAlign="left";ctx.textBaseline="middle";ctx.font="bold 10px system-ui";
   for(const ball of visible){const label=ball.username?"@"+ball.username:ball.name;ctx.lineWidth=3;ctx.strokeStyle="#07111d";ctx.strokeText(label,ball.x+R+4,ball.y-10);ctx.fillStyle="#fff";ctx.fillText(label,ball.x+R+4,ball.y-10);}
  }
  ctx.restore();
@@ -190,12 +190,12 @@ function renderTop(){const q=$("topSearch").value.toLowerCase();$("topList").inn
 function finish(b){running=false;finished=true;cancelAnimationFrame(raf);updateStats();renderLogs();$("status").textContent="ЗАВЕРШЕНО";$("pause").disabled=true;if(b){$("winnerName").textContent=b.name;$("winnerId").textContent="@"+b.username+" · TikTok ID "+b.uid;const el=$("winnerAvatar");el.textContent=(b.name||"?")[0].toUpperCase();el.style.backgroundImage=b.avatarUrl?'url("'+b.avatarUrl.replace(/"/g,"%22")+'")':"none";el.style.backgroundSize="cover";el.style.backgroundPosition="center";$("winner").classList.remove("hidden");cam.x=b.x;cam.y=b.y;}}
 function frame(now){
  if(!running)return;const real=Math.min((now-last)/1000,.05);last=now;
- if(!paused){acc+=real*speed;const fixed=1/20;let n=0;while(acc>=fixed&&n<2){step(fixed);acc-=fixed;n++;}if(elapsed>0&&Math.floor(elapsed*3)!==Math.floor((elapsed-real)*3)){updateStats();renderLogs();}}
+ if(!paused){acc+=real*speed;const fixed=1/20;let n=0;while(acc>=fixed&&n<2){step(fixed);acc-=fixed;n++;}if(elapsed>0&&Math.floor(elapsed*3)!==Math.floor((elapsed-real)*3)){updateStats();}}
  draw();raf=requestAnimationFrame(frame);
 }
 function start(){if(running||!participants.length)return;paused=false;elapsed=0;acc=0;last=performance.now();$("welcome").classList.add("hidden");$("winner").classList.add("hidden");$("status").textContent="LIVE";$("pause").disabled=false;$("pause").textContent="ПАУЗА";raf=requestAnimationFrame(frame);}
 function reset(){running=false;paused=false;finished=false;cancelAnimationFrame(raf);elapsed=0;makeBalls();$("status").textContent="ГОТОВО";$("pause").disabled=true;$("pause").textContent="ПАУЗА";$("winner").classList.add("hidden");$("welcome").classList.remove("hidden");cam={x:W/2,y:360,zoom:.65};draw();}
-function zoom(f,x=size().w/2,y=size().h/2){const p=screenToWorld(x,y);cam.zoom=clamp(cam.zoom*f,.12,1.8);const q=screenToWorld(x,y);cam.x+=p.x-q.x;cam.y+=p.y-q.y;draw();}
+function zoom(f,x=size().w/2,y=size().h/2){const p=screenToWorld(x,y);cam.zoom=clamp(cam.zoom*f,.12,3.2);const q=screenToWorld(x,y);cam.x+=p.x-q.x;cam.y+=p.y-q.y;draw();}
 function fit(){const s=size();cam.zoom=Math.min(s.w/W,s.h/H)*.92;cam.x=W/2;cam.y=H/2;draw();}
 function resize(){const d=Math.min(devicePixelRatio||1,1.15),s=size();canvas.width=Math.round(s.w*d);canvas.height=Math.round(s.h*d);ctx.setTransform(d,0,0,d,0,0);draw();}
 canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};});
