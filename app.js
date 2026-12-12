@@ -133,6 +133,7 @@ function step(dt){
  let first=null;
  for(const b of balls){
   if(!b.alive)continue;if(!first)first=b;
+  const prevY=b.y;
   b.vy=Math.min(1450,b.vy+G*dt);b.vx*=.9992;
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.x<R+24){b.x=R+24;b.vx=Math.abs(b.vx)*.72;}
@@ -143,7 +144,7 @@ function step(dt){
    const p=platforms[li*4+pi];if(!p)continue;
    if(b.x<p.x1-R||b.x>p.x2+R||Math.abs(b.y-p.y)>42)continue;
    const surface=p.y+p.slope*(b.x-(p.x1+p.x2)/2);
-   if(b.y+R>=surface&&b.y-R<surface+22&&b.vy>=0){b.y=surface-R;b.vy=0;b.vx+=p.slope*G*dt*1.6;b.vx*=.994;}
+   if(b.vy>=0&&prevY+R<=surface+4&&b.y+R>=surface&&b.y-R<surface+30){b.y=surface-R;b.vy=0;b.vx+=p.slope*G*dt*1.6;b.vx*=.994;}
   }
   // Local obstacle windows: only inspect nearby pins and one/two paddles.
   const row=Math.floor((b.y-2200)/390),col=Math.floor((b.x-75)/69);
