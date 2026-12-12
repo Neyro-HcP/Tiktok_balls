@@ -2,7 +2,7 @@
 "use strict";
 const canvas=document.getElementById("world"),ctx=canvas.getContext("2d",{alpha:false});
 const $=id=>document.getElementById(id);
-let TOTAL=8265;const R=7.8,W=1200,H=6400,G=980;
+let TOTAL=8265;const R=7.8,W=1200,H=8400,G=980;
 const colors=["#ff477e","#25d9d0","#ffc857","#a78bfa","#73d69a","#ff9f43","#67a9ff","#f1f5f9"];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const names=["pixel","shadow","neon","bublik","cat","star","fox","ghost","mango","user"];
@@ -13,7 +13,7 @@ function buildTower(){
  pins=[];paddles=[];platforms=[];
  // Wide rolling decks create several alternating routes through the tower.
  for(let level=0;level<11;level++){
-  const y=390+level*500,shift=level%2?150:0;
+  const y=2200+level*500,shift=level%2?150:0;
   const decks=level%2?[[45,350],[425,760],[835,1155]]:[[45,390],[460,760],[830,1155]];
   for(const [x1,x2] of decks)platforms.push({x1:x1+shift*.15,x2:x2+shift*.15,y:y+rand(-8,8),slope:level%2?.018:-.018});
   // Short side ramps feed balls toward the next open lane.
@@ -21,7 +21,7 @@ function buildTower(){
  }
  // staggered pin fields guide the crowd through a tall pachinko tower
  for(let level=0;level<13;level++){
-  const y=500+level*390;
+  const y=2200+level*390;
   for(let row=0;row<3;row++){
    const py=y+row*58;
    for(let col=0;col<13;col++){
@@ -105,7 +105,7 @@ function draw(){
  $("zoomLabel").textContent=Math.round(cam.zoom*100)+"%";
  $("cameraLabel").textContent="КАМЕРА · "+(mode==="free"?"СВОБОДНАЯ":mode==="all"?"ВСЯ БАШНЯ":"ПАДЕНИЕ");
 }
-function addLog(b,reason){logs.unshift({name:b.name,username:b.username,uid:b.uid,reason,time:elapsed,x:b.x,y:b.y,color:b.color,avatarUrl:b.avatarUrl});if(logs.length>9000)logs.pop();if(logs.length<10||logs.length%12===0)renderLogs();}
+function addLog(b,reason){logs.unshift({name:b.name,username:b.username,uid:b.uid,reason,time:elapsed,x:b.x,y:b.y,color:b.color,avatarUrl:b.avatarUrl});if(logs.length>9000)logs.pop();if(logs.length<10||logs.length%40===0)renderLogs();}
 function eliminate(b,reason){if(!b.alive)return;b.alive=false;aliveCount--;eliminatedCount++;addLog(b,reason);}
 function registerCandidate(b){if(!b.alive)return;b.alive=false;aliveCount--;finishedBalls.push(b);addLog(b,"ДОШЁЛ ДО ФИНИША");}
 function collidePin(b,p){
@@ -138,7 +138,7 @@ function step(dt){
   if(b.x<R+24){b.x=R+24;b.vx=Math.abs(b.vx)*.72;}
   if(b.x>W-R-24){b.x=W-R-24;b.vx=-Math.abs(b.vx)*.72;}
   // Land on nearby decks and roll along their shallow slope.
-  const plLevel=clamp(Math.floor((b.y-390)/500),0,10);
+  const plLevel=clamp(Math.floor((b.y-2200)/500),0,10);
   for(let li=Math.max(0,plLevel-1);li<=Math.min(10,plLevel+1);li++)for(let pi=0;pi<4;pi++){
    const p=platforms[li*4+pi];if(!p)continue;
    if(b.x<p.x1-R||b.x>p.x2+R||Math.abs(b.y-p.y)>42)continue;
@@ -146,7 +146,7 @@ function step(dt){
    if(b.y+R>=surface&&b.y-R<surface+22&&b.vy>=0){b.y=surface-R;b.vy=0;b.vx+=p.slope*G*dt*1.6;b.vx*=.994;}
   }
   // Local obstacle windows: only inspect nearby pins and one/two paddles.
-  const row=Math.floor((b.y-500)/390),col=Math.floor((b.x-75)/69);
+  const row=Math.floor((b.y-2200)/390),col=Math.floor((b.x-75)/69);
   for(let rr=Math.max(0,row-1);rr<=Math.min(12,row+1);rr++){
    const base=rr*39;
    for(let pr=0;pr<3;pr++)for(let pc=Math.max(0,col-2);pc<=Math.min(12,col+2);pc++){
