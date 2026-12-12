@@ -52,7 +52,7 @@ function update(dt){
   }
   if(!allowFly&&(b.x<R||b.y<R||b.x>WORLD.w-R||b.y>WORLD.h-R)){b.x=clamp(b.x,R,WORLD.w-R);b.y=clamp(b.y,R,WORLD.h-R);b.vx*=-.7;b.vy*=-.7;}
   if(allowFly&&(b.x<-100||b.y<-100||b.x>WORLD.w+100||b.y>WORLD.h+100)){eliminate(b,"Вылет за карту");}
-  if(b.x>WORLD.w-100&&b.y>WORLD.h-180){b.finish=true;}
+  if(b.x>WORLD.w-100&&b.y>WORLD.h-180){b.finish=true;finish(b);return;}
  }
  // Spatial hash: only compare balls in nearby cells.
  const cell=R*3,grid=new Map();
@@ -79,7 +79,7 @@ function draw(){
  if(selected){const b=balls.find(x=>x.id===selected);if(b){ctx.beginPath();ctx.arc(b.x,b.y,b.r+7,0,Math.PI*2);ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();}}
  ctx.restore();$("zoomLabel").textContent=Math.round(camera.zoom*100)+"%";$("cameraLabel").textContent="КАМЕРА · "+({free:"СВОБОДНА",last:"ПОСЛЕДНИЙ",first:"ПЕРВЫЙ",leaders:"ПЕРВЫЕ",all:"ВСЯ КАРТА"}[mode]);
 }
-function frame(now){if(!running)return;const dt=Math.min((now-lastTime)/1000||0,.04);lastTime=now;if(!paused){for(let i=0;i<speed;i++)update(dt/speed);if(Math.floor(elapsed*4)!==Math.floor((elapsed-dt)*4))updateStats();}draw();raf=requestAnimationFrame(frame);}
+function frame(now){if(!running)return;const dt=Math.min((now-lastTime)/1000||0,.04);lastTime=now;if(!paused){for(let i=0;i<speed;i++)update(dt/speed);if(Math.floor(elapsed*4)!==Math.floor((elapsed-dt)*4)){updateStats();renderLogs();}}draw();raf=requestAnimationFrame(frame);}
 function updateStats(){const alive=balls.reduce((n,b)=>n+(b.alive?1:0),0);$("alive").textContent=alive.toLocaleString("ru-RU");$("out").textContent=(balls.length-alive).toLocaleString("ru-RU");$("debugAlive").textContent=alive.toLocaleString("ru-RU");$("debugOut").textContent=(balls.length-alive).toLocaleString("ru-RU");}
 function renderLogs(){const q=$("debugSearch").value.toLowerCase(),items=logs.filter(x=>(x.name+" "+x.uid).toLowerCase().includes(q)).slice(0,300);$("logList").innerHTML=items.map(x=>'<div class="log-row" data-x="'+x.x+'" data-y="'+x.y+'"><span class="mini-avatar" style="background:'+x.color+'">'+x.name[0].toUpperCase()+'</span><span class="person"><b>'+esc(x.name)+'</b><small>'+esc(x.uid)+' · '+formatTime(x.time)+'</small></span><span class="event-tag">'+esc(x.reason)+'</span></div>').join("")||'<div class="empty">Ничего не найдено</div>';}
 function renderTop(){const q=$("topSearch").value.toLowerCase();$("topList").innerHTML=balls.slice(0,50).filter(b=>b.name.toLowerCase().includes(q)||b.uid.toLowerCase().includes(q)).map((b,i)=>'<div class="top-row" data-id="'+b.id+'"><span class="rank">'+(i+1).toString().padStart(2,"0")+'</span><span class="mini-avatar" style="background:'+b.color+'">'+b.name[0].toUpperCase()+'</span><span class="person"><b>'+esc(b.name)+'</b><small>'+esc(b.uid)+'</small></span></div>').join("");}
