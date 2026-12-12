@@ -8,7 +8,7 @@ const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const names=["pixel","shadow","neon","bublik","cat","star","fox","ghost","mango","user"];
 let balls=[],logs=[],pins=[],paddles=[],platforms=[],participants=[],finishedBalls=[],aliveCount=0,eliminatedCount=0,avatarCache=new Map(),avatarQueue=[],avatarActive=0,avatarTotal=0,avatarDone=0,avatarSkipped=false,finishWindowStart=0,running=false,paused=false,finished=false,elapsed=0,last=0,raf=0,acc=0;
 let cam={x:W/2,y:300,zoom:.65},drag=null,mode="free",speed=.35,selected=null;
-let grid=new Map(),cell=R*2.35,gameMode="survival",topEntries=[],pointers=new Map(),pinchStart=null,manualCameraUntil=0;
+let grid=new Map(),cell=R*2.35,gameMode="survival",topEntries=[],lastOut=null,pointers=new Map(),pinchStart=null,manualCameraUntil=0;
 function buildTower(){
  pins=[];paddles=[];platforms=[];
  // Wide rolling decks create several alternating routes through the tower.
@@ -39,7 +39,7 @@ function makeBalls(){
   const p=participants[i]||{},col=i%72,row=Math.floor(i/72);
   balls[i]={id:i,name:p.nickname||p.username||("participant_"+(i+1)),username:p.username||"",uid:String(p.id||""),avatarUrl:p.avatarUrl||"",x:38+col*15.8+rand(-.35,.35),y:70+row*16.2,vx:rand(-8,8),vy:rand(-3,3),r:R,color:colors[i%colors.length],alive:true};
  }
- logs=[];finishedBalls=[];topEntries=[];finishWindowStart=0;aliveCount=TOTAL;eliminatedCount=0;renderLogs();renderTop();updateStats();
+ logs=[];finishedBalls=[];topEntries=[];lastOut=null;finishWindowStart=0;aliveCount=TOTAL;eliminatedCount=0;renderLogs();renderTop();updateStats();
 }
 function updateAvatarProgress(){
  const pct=avatarTotal?Math.min(100,avatarDone/avatarTotal*100):0;
@@ -130,8 +130,8 @@ function draw(){
 }
 function addLog(b,reason){logs.unshift({name:b.name,username:b.username,uid:b.uid,reason,time:elapsed,x:b.x,y:b.y,color:b.color,avatarUrl:b.avatarUrl});if(logs.length>9000)logs.pop();if(logs.length<10||logs.length%40===0)renderLogs();}
 function recordTop(b,reason){if(topEntries.some(x=>x.id===b.id))return;topEntries.push({id:b.id,name:b.name,username:b.username,uid:b.uid,color:b.color,avatarUrl:b.avatarUrl,reason});if(topEntries.length>50)topEntries.length=50;renderTop();}
-function eliminate(b,reason){if(!b.alive)return;b.alive=false;aliveCount--;eliminatedCount++;recordTop(b,reason);addLog(b,reason);}
-function registerCandidate(b){if(!b.alive)return;b.alive=false;aliveCount--;finishedBalls.push(b);recordTop(b,"ДОШЁЛ ДО ФИНИША");if(!finishWindowStart)finishWindowStart=elapsed;addLog(b,"ДОШЁЛ ДО ФИНИША");if(gameMode==="race")finish(b);}
+function eliminate(b,reason){if(!b.alive)return;b.alive=false;lastOut=b;aliveCount--;eliminatedCount++;recordTop(b,reason);addLog(b,reason);}
+function registerCandidate(b){if(!b.alive)return;b.alive=false;lastOut=b;aliveCount--;finishedBalls.push(b);recordTop(b,"ДОШЁЛ ДО ФИНИША");if(!finishWindowStart)finishWindowStart=elapsed;addLog(b,"ДОШЁЛ ДО ФИНИША");if(gameMode==="race")finish(b);}
 function collidePin(b,p){
  const dx=b.x-p.x,dy=b.y-p.y,d2=dx*dx+dy*dy,min=R+p.r;
  if(d2>=min*min||d2<.0001)return;
@@ -205,7 +205,7 @@ function step(dt){
   }
  }
  if(mode==="leader"&&running&&performance.now()>manualCameraUntil){let leader=null;for(const b of balls){if(b.alive&&(!leader||b.y>leader.y))leader=b;}if(leader){cam.x+=(leader.x-cam.x)*.055;cam.y+=(leader.y-cam.y)*.055;}}
- if(gameMode==="survival"&&aliveCount===0&&running){const winner=finishedBalls.length?finishedBalls[finishedBalls.length-1]:balls[Math.floor(Math.random()*balls.length)];finish(winner);}
+ if(gameMode==="survival"&&aliveCount===0&&running){const winner=lastOut||balls[Math.floor(Math.random()*balls.length)];finish(winner);}
 }
 function formatTime(t){const m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
 function updateStats(){const n=aliveCount;const out=TOTAL-n;$("alive").textContent=n.toLocaleString("ru-RU");$("out").textContent=out.toLocaleString("ru-RU");$("debugAlive").textContent=n.toLocaleString("ru-RU");$("debugOut").textContent=out.toLocaleString("ru-RU");}
