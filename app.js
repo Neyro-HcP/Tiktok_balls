@@ -2,7 +2,7 @@
 "use strict";
 const canvas=document.getElementById("world"),ctx=canvas.getContext("2d",{alpha:false});
 const $=id=>document.getElementById(id);
-const TOTAL=9000,R=4.2,W=980,H=5200,G=980;
+const TOTAL=9000,R=6.1,W=1200,H=5900,G=980;
 const colors=["#ff477e","#25d9d0","#ffc857","#a78bfa","#73d69a","#ff9f43","#67a9ff","#f1f5f9"];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const names=["pixel","shadow","neon","bublik","cat","star","fox","ghost","mango","user"];
@@ -28,8 +28,8 @@ function buildTower(){
 function makeBalls(){
  balls=new Array(TOTAL);
  for(let i=0;i<TOTAL;i++){
-  const col=i%90,row=Math.floor(i/90);
-  balls[i]={id:i,name:names[i%names.length]+"_"+(1000+i),uid:"UC"+(i+1).toString(36).toUpperCase().padStart(20,"0"),x:W*.08+col*9.3+rand(-1,1),y:90+row*8.6,vx:rand(-8,8),vy:rand(-3,3),r:R,color:colors[i%colors.length],alive:true};
+  const col=i%72,row=Math.floor(i/72);
+  balls[i]={id:i,name:names[i%names.length]+"_"+(1000+i),uid:"UC"+(i+1).toString(36).toUpperCase().padStart(20,"0"),x:45+col*15.5+rand(-.8,.8),y:80+row*13.2,vx:rand(-8,8),vy:rand(-3,3),r:R,color:colors[i%colors.length],alive:true};
  }
  logs=[];renderLogs();renderTop();updateStats();
 }
@@ -54,10 +54,18 @@ function draw(){
  ctx.fillStyle="#ff477e";ctx.fillRect(W/2-145,H-115,290,18);
  ctx.fillStyle="#ff477e";ctx.font="bold 24px system-ui";ctx.textAlign="center";ctx.fillText("FINISH",W/2,H-135);
  const a=screenToWorld(0,0),b=screenToWorld(s.w,s.h);
- for(const ball of balls){if(!ball.alive||ball.x<a.x-20||ball.x>b.x+20||ball.y<a.y-20||ball.y>b.y+20)continue;
-  ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.fillStyle=ball.color;ctx.fill();
-  ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1;ctx.stroke();
-  ctx.beginPath();ctx.arc(ball.x-1.3,ball.y-1.5,1.3,0,Math.PI*2);ctx.fillStyle="#fff9";ctx.fill();
+ const visible=balls.filter(ball=>ball.alive&&ball.x>=a.x-18&&ball.x<=b.x+18&&ball.y>=a.y-18&&ball.y<=b.y+18);
+ for(const color of colors){
+  ctx.beginPath();
+  for(const ball of visible)if(ball.color===color){ctx.moveTo(ball.x+R,ball.y);ctx.arc(ball.x,ball.y,R,0,Math.PI*2);}
+  ctx.fillStyle=color;ctx.fill();
+ }
+ ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1.2;ctx.beginPath();
+ for(const ball of visible){ctx.moveTo(ball.x+R,ball.y);ctx.arc(ball.x,ball.y,R,0,Math.PI*2);}
+ ctx.stroke();
+ // Avatar initials remain legible when zoomed in; skip text at overview zoom for speed.
+ if(cam.zoom>.78){ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 7px system-ui";ctx.fillStyle="#101827";
+  for(const ball of visible){ctx.fillText(ball.name[0].toUpperCase(),ball.x,ball.y+.3);}
  }
  ctx.restore();
  $("zoomLabel").textContent=Math.round(cam.zoom*100)+"%";
@@ -108,11 +116,11 @@ function step(dt){
  }
  // Spatial hash: local contacts only, no all-pairs scan.
  grid.clear();
- for(const b of balls){if(!b.alive)continue;const gx=Math.floor(b.x/cell),gy=Math.floor(b.y/cell),key=gx+":"+gy;let a=grid.get(key);if(!a)grid.set(key,a=[]);a.push(b);}
+ for(const b of balls){if(!b.alive)continue;const gx=Math.floor(b.x/cell),gy=Math.floor(b.y/cell),key=gy*256+gx;let a=grid.get(key);if(!a)grid.set(key,a=[]);a.push(b);}
  for(const [key,list] of grid){
-  const [gx,gy]=key.split(":").map(Number);
+  const gy=Math.floor(key/256),gx=key-gy*256;
   for(const a of list)for(let oy=0;oy<=1;oy++)for(let ox=oy===0?0:-1;ox<=1;ox++){
-   const other=grid.get((gx+ox)+":"+(gy+oy));if(!other)continue;
+   const other=grid.get((gy+oy)*256+gx+ox);if(!other)continue;
    for(const b of other){if(a.id>=b.id)continue;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,min=R*2;if(d2<=0||d2>=min*min)continue;
     const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,over=(min-d)*.5;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;
     const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const j=-rel*.42;a.vx-=j*nx;a.vy-=j*ny;b.vx+=j*nx;b.vy+=j*ny;}
@@ -130,7 +138,7 @@ function renderTop(){const q=$("topSearch").value.toLowerCase();$("topList").inn
 function finish(b){running=false;finished=true;cancelAnimationFrame(raf);updateStats();$("status").textContent="ЗАВЕРШЕНО";$("pause").disabled=true;if(b){$("winnerName").textContent=b.name;$("winnerId").textContent=b.uid;$("winnerAvatar").textContent=b.name[0].toUpperCase();$("winner").classList.remove("hidden");cam.x=b.x;cam.y=b.y;}}
 function frame(now){
  if(!running)return;const real=Math.min((now-last)/1000,.05);last=now;
- if(!paused){acc+=real*speed;const fixed=1/30;let n=0;while(acc>=fixed&&n<3){step(fixed);acc-=fixed;n++;}if(elapsed>0&&Math.floor(elapsed*3)!==Math.floor((elapsed-real)*3)){updateStats();renderLogs();}}
+ if(!paused){acc+=real*speed;const fixed=1/20;let n=0;while(acc>=fixed&&n<2){step(fixed);acc-=fixed;n++;}if(elapsed>0&&Math.floor(elapsed*3)!==Math.floor((elapsed-real)*3)){updateStats();renderLogs();}}
  draw();raf=requestAnimationFrame(frame);
 }
 function start(){if(running)return;running=true;paused=false;elapsed=0;acc=0;last=performance.now();$("welcome").classList.add("hidden");$("winner").classList.add("hidden");$("status").textContent="LIVE";$("pause").disabled=false;$("pause").textContent="ПАУЗА";raf=requestAnimationFrame(frame);}
