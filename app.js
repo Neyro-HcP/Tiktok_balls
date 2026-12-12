@@ -63,15 +63,13 @@ function requestAvatar(url){
 }
 function preloadAllAvatars(){
  avatarSkipped=false;avatarQueue=[];avatarDone=0;avatarCache.clear();
- avatarTotal=participants.reduce((n,p)=>n+(p.avatarUrl?1:0),0);
+ const urls=[...new Set(participants.map(p=>p.avatarUrl).filter(Boolean))];
+ avatarTotal=urls.length;
  $("avatarLoader").classList.remove("hidden");updateAvatarProgress();
- for(const p of participants){
-  if(!p.avatarUrl){avatarDone++;continue;}
-  if(!avatarCache.has(p.avatarUrl)){
-   const img=new Image();img.decoding="async";
-   avatarCache.set(p.avatarUrl,{url:p.avatarUrl,img,loaded:false,failed:false});
-   avatarQueue.push(avatarCache.get(p.avatarUrl));
-  }
+ for(const url of urls){
+  const img=new Image();img.decoding="async";
+  const item={url,img,loaded:false,failed:false};
+  avatarCache.set(url,item);avatarQueue.push(item);
  }
  updateAvatarProgress();pumpAvatarQueue();
 }
