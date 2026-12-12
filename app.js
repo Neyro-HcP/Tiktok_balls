@@ -7,7 +7,7 @@ const colors=["#ff477e","#25d9d0","#ffc857","#a78bfa","#73d69a","#ff9f43","#67a9
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const names=["pixel","shadow","neon","bublik","cat","star","fox","ghost","mango","user"];
 let balls=[],logs=[],pins=[],paddles=[],platforms=[],participants=[],finishedBalls=[],aliveCount=0,eliminatedCount=0,avatarCache=new Map(),avatarQueue=[],avatarActive=0,avatarTotal=0,avatarDone=0,avatarSkipped=false,finishWindowStart=0,running=false,paused=false,finished=false,elapsed=0,last=0,raf=0,acc=0;
-let cam={x:W/2,y:300,zoom:.65},drag=null,mode="free",speed=1,selected=null;
+let cam={x:W/2,y:300,zoom:.65},drag=null,mode="free",speed=.35,selected=null;
 let grid=new Map(),cell=R*2.35,gameMode="survival",topEntries=[],pointers=new Map(),pinchStart=null,manualCameraUntil=0;
 function buildTower(){
  pins=[];paddles=[];platforms=[];
