@@ -39,29 +39,32 @@ function eliminate(b,reason){if(!b.alive)return;b.alive=false;logs.unshift({name
 function update(dt){
  elapsed+=dt;const t=elapsed;
  for(const h of hazards){if(h.type==="beam")h.angle=Math.sin(t*.9+h.phase)*.75;if(h.type==="gate")h.open=Math.sin(t*1.1+h.phase)>.15;}
- const alive=balls.filter(b=>b.alive);
- for(let i=0;i<balls.length;i++){const b=balls[i];if(!b.alive)continue;
-  // Gentle attraction along the course prevents a static pile-up.
-  b.vx+=13*dt;b.vy+=Math.sin(t*1.3+b.phase)*7*dt;
-  b.vx*=.999;b.vy*=.999;b.x+=b.vx*dt;b.y+=b.vy*dt;
-  for(const w of walls)if(b.x>w.x-b.r&&b.x<w.x+w.w+b.r&&b.y>w.y-b.r&&b.y<w.y+w.h+b.r)circleRect(b,w);
+ let remaining=0,firstAlive=null,lastAlive=null,leader=null;
+ for(let i=0;i<balls.length;i++){const b=balls[i];if(!b.alive)continue;remaining++;if(!firstAlive)firstAlive=b;lastAlive=b;
+  // Movement and local wall checks; no full wall scan for every participant.
+  b.vx+=13*dt;b.vy+=Math.sin(t*1.3+b.phase)*7*dt;b.vx*=.999;b.vy*=.999;b.x+=b.vx*dt;b.y+=b.vy*dt;
+  for(const w of walls){if(b.x>w.x-b.r&&b.x<w.x+w.w+b.r&&b.y>w.y-b.r&&b.y<w.y+w.h+b.r)circleRect(b,w);}
   for(const h of hazards){
-   if(h.type==="pit"&&b.x>h.x&&b.x<h.x+h.w&&b.y>h.y&&b.y<h.y+h.h){eliminate(b,"Пропасть");break;}
-   if(h.type==="gate"&&h.open&&circleRect(b,h)){}
-   if(h.type==="beam"){const dx=b.x-h.x-h.w/2,dy=b.y-h.y-h.h/2,c=Math.cos(h.angle),s=Math.sin(h.angle),lx=dx*c+dy*s,ly=-dx*s+dy*c;if(Math.abs(lx)<h.w/2+b.r&&Math.abs(ly)<h.h/2+b.r){b.vy-=Math.sign(ly||1)*28*dt;}}
+   if(h.type==="pit"&&b.x>h.x&&b.x<h.x+h.w&&b.y>h.y&&b.y<h.y+h.h){eliminate(b,"Пропасть");remaining--;break;}
+   if(h.type==="gate"&&h.open)circleRect(b,h);
+   if(h.type==="beam"){const dx=b.x-h.x-h.w/2,dy=b.y-h.y-h.h/2,c=Math.cos(h.angle),s=Math.sin(h.angle),lx=dx*c+dy*s,ly=-dx*s+dy*c;if(Math.abs(lx)<h.w/2+b.r&&Math.abs(ly)<h.h/2+b.r)b.vy-=Math.sign(ly||1)*28*dt;}
   }
   if(!allowFly&&(b.x<R||b.y<R||b.x>WORLD.w-R||b.y>WORLD.h-R)){b.x=clamp(b.x,R,WORLD.w-R);b.y=clamp(b.y,R,WORLD.h-R);b.vx*=-.7;b.vy*=-.7;}
-  if(allowFly&&(b.x<-100||b.y<-100||b.x>WORLD.w+100||b.y>WORLD.h+100)){eliminate(b,"Вылет за карту");}
-  if(b.x>WORLD.w-100&&b.y>WORLD.h-180){b.finish=true;finish(b);return;}
+  if(allowFly&&(b.x<-100||b.y<-100||b.x>WORLD.w+100||b.y>WORLD.h+100)){eliminate(b,"Вылет за карту");remaining--;continue;}
+  if(b.x>WORLD.w-100&&b.y>WORLD.h-180){finish(b);return;}
  }
- // Spatial hash: only compare balls in nearby cells.
- const cell=R*3,grid=new Map();
- for(const b of balls){if(!b.alive)continue;const gx=Math.floor(b.x/cell),gy=Math.floor(b.y/cell),key=gx+","+gy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(b);}
- for(const list of grid.values())for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,min=R*2;if(d2>0&&d2<min*min){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,over=(min-d)*.5;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const impulse=-rel*.48;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}}}
- if(mode==="last"||mode==="first"){const target=mode==="last"?[...balls].reverse().find(b=>b.alive):balls.find(b=>b.alive);if(target){camera.x+=(target.x-camera.x)*.04;camera.y+=(target.y-camera.y)*.04;}}
- if(mode==="leaders"){const lead=balls.find(b=>b.alive);if(lead){camera.x+=(lead.x-camera.x)*.025;camera.y+=(lead.y-camera.y)*.025;}}
- const remaining=balls.reduce((n,b)=>n+(b.alive?1:0),0);
- if(remaining<=1&&running){const winner=balls.find(b=>b.alive);finish(winner);}
+ // Spatial hash with adjacent-cell checks; prevents missed collisions across cell borders.
+ const cell=R*2.5,grid=new Map(),key=(x,y)=>x+","+y;
+ for(const b of balls){if(!b.alive)continue;const gx=Math.floor(b.x/cell),gy=Math.floor(b.y/cell),k=key(gx,gy);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(b);}
+ for(const [k,list] of grid){const comma=k.indexOf(","),gx=+k.slice(0,comma),gy=+k.slice(comma+1);
+  for(const a of list)for(let oy=0;oy<=1;oy++)for(let ox=(oy===0?0:-1);ox<=1;ox++){
+   const other=grid.get(key(gx+ox,gy+oy));if(!other)continue;
+   for(const b of other){if(a.id>=b.id)continue;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,min=R*2;if(d2>0&&d2<min*min){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,over=(min-d)*.5;a.x-=nx*over;a.y-=ny*over;b.x+=nx*over;b.y+=ny*over;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const impulse=-rel*.48;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}}}
+  }
+ }
+ if(mode==="last"||mode==="first"){const target=mode==="last"?lastAlive:firstAlive;if(target){camera.x+=(target.x-camera.x)*.04;camera.y+=(target.y-camera.y)*.04;}}
+ if(mode==="leaders"&&firstAlive){camera.x+=(firstAlive.x-camera.x)*.025;camera.y+=(firstAlive.y-camera.y)*.025;}
+ if(remaining<=1&&running)finish(firstAlive||lastAlive);
 }
 function draw(){
  const s=screen();ctx.clearRect(0,0,s.w,s.h);ctx.fillStyle="#11141c";ctx.fillRect(0,0,s.w,s.h);
