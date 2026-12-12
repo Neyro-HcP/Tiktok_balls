@@ -6,7 +6,7 @@ let TOTAL=8265;const R=7.8,W=1200,H=8400,G=980;
 const colors=["#ff477e","#25d9d0","#ffc857","#a78bfa","#73d69a","#ff9f43","#67a9ff","#f1f5f9"];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const names=["pixel","shadow","neon","bublik","cat","star","fox","ghost","mango","user"];
-let balls=[],logs=[],pins=[],paddles=[],platforms=[],participants=[],finishedBalls=[],aliveCount=0,eliminatedCount=0,avatarCache=new Map(),avatarQueue=[],avatarActive=0,finishWindowStart=0,running=false,paused=false,finished=false,elapsed=0,last=0,raf=0,acc=0;
+let balls=[],logs=[],pins=[],paddles=[],platforms=[],participants=[],finishedBalls=[],aliveCount=0,eliminatedCount=0,avatarCache=new Map(),avatarQueue=[],avatarActive=0,avatarTotal=0,avatarDone=0,avatarSkipped=false,finishWindowStart=0,running=false,paused=false,finished=false,elapsed=0,last=0,raf=0,acc=0;
 let cam={x:W/2,y:300,zoom:.65},drag=null,mode="free",speed=1,selected=null;
 let grid=new Map(),cell=R*2.35;
 function buildTower(){
@@ -41,23 +41,43 @@ function makeBalls(){
  }
  logs=[];finishedBalls=[];finishWindowStart=0;aliveCount=TOTAL;eliminatedCount=0;renderLogs();renderTop();updateStats();
 }
+function updateAvatarProgress(){
+ const pct=avatarTotal?Math.min(100,avatarDone/avatarTotal*100):0;
+ const label=$("loadingPercent");if(label)label.textContent="Загрузка "+pct.toFixed(2)+"%";
+ const bar=$("loadingBar");if(bar)bar.style.width=pct.toFixed(2)+"%";
+ const count=$("loadingCount");if(count)count.textContent=avatarDone.toLocaleString("ru-RU")+" / "+avatarTotal.toLocaleString("ru-RU")+" аватарок";
+ if(avatarDone>=avatarTotal&&!avatarSkipped){$("avatarLoader").classList.add("hidden");}
+}
 function pumpAvatarQueue(){
- while(avatarActive<48&&avatarQueue.length){
+ if(avatarSkipped)return;
+ while(avatarActive<6&&avatarQueue.length){
   const item=avatarQueue.shift();avatarActive++;
-  item.img.onload=()=>{item.loaded=true;avatarActive--;pumpAvatarQueue();};
-  item.img.onerror=()=>{item.failed=true;avatarActive--;pumpAvatarQueue();};
+  item.img.onload=()=>{item.loaded=true;avatarActive--;avatarDone++;updateAvatarProgress();pumpAvatarQueue();};
+  item.img.onerror=()=>{item.failed=true;avatarActive--;avatarDone++;updateAvatarProgress();pumpAvatarQueue();};
   item.img.src=item.url;
  }
 }
 function requestAvatar(url){
  if(!url)return null;
- const old=avatarCache.get(url);if(old)return old.loaded?old.img:null;
- if(avatarQueue.length>5000)return null;
- const item={url,img:new Image(),loaded:false,failed:false};
- item.img.decoding="async";if("fetchPriority" in item.img)item.img.fetchPriority="low";
- avatarCache.set(url,item);avatarQueue.push(item);pumpAvatarQueue();return null;
+ const item=avatarCache.get(url);return item&&item.loaded?item.img:null;
 }
-function preloadAllAvatars(){for(const p of participants)if(p.avatarUrl)requestAvatar(p.avatarUrl);}
+function preloadAllAvatars(){
+ avatarSkipped=false;avatarQueue=[];avatarDone=0;avatarCache.clear();
+ avatarTotal=participants.reduce((n,p)=>n+(p.avatarUrl?1:0),0);
+ $("avatarLoader").classList.remove("hidden");updateAvatarProgress();
+ for(const p of participants){
+  if(!p.avatarUrl){avatarDone++;continue;}
+  if(!avatarCache.has(p.avatarUrl)){
+   const img=new Image();img.decoding="async";
+   avatarCache.set(p.avatarUrl,{url:p.avatarUrl,img,loaded:false,failed:false});
+   avatarQueue.push(avatarCache.get(p.avatarUrl));
+  }
+ }
+ updateAvatarProgress();pumpAvatarQueue();
+}
+function skipAvatarLoading(){
+ avatarSkipped=true;avatarQueue.length=0;$("avatarLoader").classList.add("hidden");
+}
 function size(){return {w:canvas.clientWidth,h:canvas.clientHeight};}
 function screenToWorld(x,y){const s=size();return {x:(x-s.w/2)/cam.zoom+cam.x,y:(y-s.h/2)/cam.zoom+cam.y};}
 function draw(){
@@ -89,7 +109,7 @@ function draw(){
  const a=screenToWorld(0,0),b=screenToWorld(s.w,s.h),visible=[],buckets=new Map(colors.map(color=>[color,[]]));
  for(const ball of balls){if(ball.alive&&ball.x>=a.x-20&&ball.x<=b.x+20&&ball.y>=a.y-20&&ball.y<=b.y+20){visible.push(ball);buckets.get(ball.color).push(ball);}}
  for(const color of colors){const list=buckets.get(color);if(!list.length)continue;ctx.beginPath();for(const ball of list){ctx.moveTo(ball.x+R,ball.y);ctx.arc(ball.x,ball.y,R,0,Math.PI*2);}ctx.fillStyle=color;ctx.fill();}
- if(visible.length<=9000){
+ if(visible.length<=2600){
   for(const ball of visible){
    const img=requestAvatar(ball.avatarUrl);ctx.save();ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.clip();
    if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,ball.x-R,ball.y-R,R*2,R*2);
@@ -206,7 +226,7 @@ canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);
 canvas.addEventListener("pointermove",e=>{if(drag&&mode==="free"){cam.x=drag.cx-(e.clientX-drag.x)/cam.zoom;cam.y=drag.cy-(e.clientY-drag.y)/cam.zoom;draw();}});
 canvas.addEventListener("pointerup",e=>{if(drag){drag=null;}});
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.12:.89,e.offsetX,e.offsetY);},{passive:false});
-$("zoomIn").onclick=()=>zoom(1.2);$("zoomOut").onclick=()=>zoom(.83);$("fit").onclick=fit;$("start").onclick=start;$("reset").onclick=reset;$("closeWinner").onclick=()=>$("winner").classList.add("hidden");
+$("skipAvatarLoading").onclick=skipAvatarLoading;$("zoomIn").onclick=()=>zoom(1.2);$("zoomOut").onclick=()=>zoom(.83);$("fit").onclick=fit;$("start").onclick=start;$("reset").onclick=reset;$("closeWinner").onclick=()=>$("winner").classList.add("hidden");
 $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"ПРОДОЛЖИТЬ":"ПАУЗА";};
 $("debugToggle").onclick=()=>$("debugPanel").classList.toggle("open");$("topToggle").onclick=()=>$("topPanel").classList.toggle("open");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));
@@ -222,10 +242,10 @@ async function loadParticipants(){
   const list=await response.json(),seen=new Set();participants=[];
   for(const p of list){if(p&&p.id&&!seen.has(String(p.id))){seen.add(String(p.id));participants.push(p);}}
   if(participants.length!==8265)throw new Error("В базе "+participants.length+" вместо 8265");
-  TOTAL=participants.length;makeBalls();preloadAllAvatars();$("participantCount").textContent=TOTAL.toLocaleString("ru-RU");
+  TOTAL=participants.length;makeBalls();$("participantCount").textContent=TOTAL.toLocaleString("ru-RU");
   $("alive").textContent=TOTAL.toLocaleString("ru-RU");$("debugAlive").textContent=TOTAL.toLocaleString("ru-RU");
-  $("start").disabled=false;$("start").textContent="ЗАПУСТИТЬ ИСПЫТАНИЕ";$("status").textContent="ГОТОВО";fit();draw();
- }catch(error){$("status").textContent="ОШИБКА ДАННЫХ";$("start").disabled=true;console.error("Participants load failed:",error);}
+  $("start").disabled=false;$("start").textContent="ЗАПУСТИТЬ ИСПЫТАНИЕ";$("status").textContent="ГОТОВО";fit();draw();preloadAllAvatars();
+ }catch(error){$("status").textContent="ОШИБКА ДАННЫХ";$("start").disabled=true;$("loadingPercent").textContent="Не удалось загрузить список участников";$("skipAvatarLoading").textContent="ЗАКРЫТЬ";console.error("Participants load failed:",error);}
 }
 buildTower();makeBalls();fit();window.addEventListener("resize",resize);resize();loadParticipants();
 })();
