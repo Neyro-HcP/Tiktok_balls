@@ -126,7 +126,7 @@ function draw(){
  }
  ctx.restore();
  $("zoomLabel").textContent=Math.round(cam.zoom*100)+"%";
- $("cameraLabel").textContent="КАМЕРА · "+(mode==="free"?"СВОБОДНАЯ":mode==="all"?"ВСЯ БАШНЯ":"ПАДЕНИЕ");
+ $("cameraLabel").textContent="КАМЕРА · "+(mode==="free"?"СВОБОДНАЯ":mode==="all"?"ВСЯ БАШНЯ":"ЛИДЕР ГОНКИ");
 }
 function addLog(b,reason){logs.unshift({name:b.name,username:b.username,uid:b.uid,reason,time:elapsed,x:b.x,y:b.y,color:b.color,avatarUrl:b.avatarUrl});if(logs.length>9000)logs.pop();if(logs.length<10||logs.length%40===0)renderLogs();}
 function recordTop(b,reason){if(topEntries.some(x=>x.id===b.id))return;topEntries.push({id:b.id,name:b.name,username:b.username,uid:b.uid,color:b.color,avatarUrl:b.avatarUrl,reason});if(topEntries.length>50)topEntries.length=50;renderTop();}
@@ -231,7 +231,7 @@ canvas.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;e
 function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!pointers.size)drag=null;else{const p=[...pointers.values()][0];drag={x:p.x,y:p.y,cx:cam.x,cy:cam.y};}}
 canvas.addEventListener("pointerup",endPointer);canvas.addEventListener("pointercancel",endPointer);
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.12:.89,e.offsetX,e.offsetY);},{passive:false});
-$("skipAvatarLoading").onclick=skipAvatarLoading;$("startNow").onclick=()=>{$("avatarLoader").classList.add("hidden");start();};$("startGameBottom").onclick=start;$("zoomIn").onclick=()=>zoom(1.2);$("zoomOut").onclick=()=>zoom(.83);$("fit").onclick=fit;$("start").onclick=start;$("reset").onclick=reset;$("closeWinner").onclick=()=>$("winner").classList.add("hidden");
+$("skipAvatarLoading").onclick=skipAvatarLoading;$("startNow").onclick=()=>{$("avatarLoader").classList.add("hidden");start();};$("startGameBottom").onclick=start;$("zoomIn").onclick=()=>zoom(1.2);$("zoomOut").onclick=()=>zoom(.83);$("start").onclick=start;$("reset").onclick=reset;$("closeWinner").onclick=()=>$("winner").classList.add("hidden");
 $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"ПРОДОЛЖИТЬ":"ПАУЗА";};
 $("debugToggle").onclick=()=>$("debugPanel").classList.toggle("open");$("topToggle").onclick=()=>$("topPanel").classList.toggle("open");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));
