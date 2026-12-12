@@ -37,7 +37,7 @@ function makeBalls(){
  balls=new Array(TOTAL);
  for(let i=0;i<TOTAL;i++){
   const p=participants[i]||{},col=i%72,row=Math.floor(i/72);
-  balls[i]={id:i,name:p.nickname||p.username||("participant_"+(i+1)),username:p.username||"",uid:String(p.id||""),avatarUrl:p.avatarUrl||"",x:38+col*15.8+rand(-.35,.35),y:70+row*16.2,vx:rand(-8,8),vy:rand(-3,3),r:R,color:colors[i%colors.length],alive:true};
+  balls[i]={id:i,name:p.nickname||p.username||("participant_"+(i+1)),username:p.username||"",uid:String(p.id||""),profileUrl:p.url||("https://www.tiktok.com/@"+encodeURIComponent(p.username||"")),avatarUrl:p.avatarUrl||"",x:38+col*15.8+rand(-.35,.35),y:70+row*16.2,vx:rand(-8,8),vy:rand(-3,3),r:R,color:colors[i%colors.length],alive:true};
  }
  logs=[];finishedBalls=[];topEntries=[];lastOut=null;finishWindowStart=0;aliveCount=TOTAL;eliminatedCount=0;renderLogs();renderTop();updateStats();
 }
@@ -219,7 +219,7 @@ function renderLogs(){
  $("logList").innerHTML=(q?found.concat(events):events).join("")||'<div class="empty">Ничего не найдено</div>';
 }
 function renderTop(){const q=$("topSearch").value.toLowerCase();$("topList").innerHTML=topEntries.filter(b=>(b.name+" "+b.username+" "+b.uid).toLowerCase().includes(q)).map((b,i)=>'<div class="top-row" data-id="'+b.id+'"><span class="rank">'+String(i+1).padStart(2,"0")+'</span>'+avatarHtml(b)+'<span class="person"><b>'+esc(b.name)+'</b><small>@'+esc(b.username)+' · '+esc(b.reason)+'</small></span></div>').join("")||'<div class="empty">Пока никто не выбыл</div>';}
-function finish(b){running=false;finished=true;cancelAnimationFrame(raf);updateStats();renderLogs();$("status").textContent="ЗАВЕРШЕНО";$("pause").disabled=true;if(b){$("winnerName").textContent=b.name;$("winnerId").textContent="@"+b.username+" · TikTok ID "+b.uid;const el=$("winnerAvatar");el.textContent=(b.name||"?")[0].toUpperCase();el.style.backgroundImage=b.avatarUrl?'url("'+b.avatarUrl.replace(/"/g,"%22")+'")':"none";el.style.backgroundSize="cover";el.style.backgroundPosition="center";$("winner").classList.remove("hidden");cam.x=b.x;cam.y=b.y;}}
+function finish(b){running=false;finished=true;cancelAnimationFrame(raf);updateStats();renderLogs();$("status").textContent="ЗАВЕРШЕНО";$("pause").disabled=true;if(b){$("winnerName").textContent=b.name;$("winnerId").textContent="@"+b.username+" · TikTok ID "+b.uid;const el=$("winnerAvatar");el.dataset.profileUrl=b.profileUrl||("https://www.tiktok.com/@"+encodeURIComponent(b.username||""));el.setAttribute("role","link");el.setAttribute("tabindex","0");el.setAttribute("aria-label","Открыть профиль победителя в TikTok");el.textContent=(b.name||"?")[0].toUpperCase();el.style.backgroundImage=b.avatarUrl?'url("'+b.avatarUrl.replace(/"/g,"%22")+'")':"none";el.style.backgroundSize="cover";el.style.backgroundPosition="center";$("winner").classList.remove("hidden");cam.x=b.x;cam.y=b.y;}}
 function frame(now){
  if(!running)return;const real=Math.min((now-last)/1000,.05);last=now;
  speed+=(targetSpeed-speed)*Math.min(1,real*3.5);if(!paused){acc+=real*speed;const fixed=1/20;let n=0;while(acc>=fixed&&n<2){step(fixed);acc-=fixed;n++;}if(elapsed>0&&Math.floor(elapsed*3)!==Math.floor((elapsed-real)*3)){updateStats();}}
@@ -237,7 +237,7 @@ canvas.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;e
 function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!pointers.size)drag=null;else{const p=[...pointers.values()][0];drag={x:p.x,y:p.y,cx:cam.x,cy:cam.y};}}
 canvas.addEventListener("pointerup",endPointer);canvas.addEventListener("pointercancel",endPointer);
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.12:.89,e.offsetX,e.offsetY);},{passive:false});
-$("skipAvatarLoading").onclick=skipAvatarLoading;$("startNow").onclick=()=>{$("avatarLoader").classList.add("hidden");start();};$("startGameBottom").onclick=start;$("zoomIn").onclick=()=>zoom(1.2);$("zoomOut").onclick=()=>zoom(.83);$("start").onclick=start;$("reset").onclick=reset;$("closeWinner").onclick=()=>$("winner").classList.add("hidden");
+$("skipAvatarLoading").onclick=skipAvatarLoading;$("startNow").onclick=()=>{$("avatarLoader").classList.add("hidden");start();};$("startGameBottom").onclick=start;$("zoomIn").onclick=()=>zoom(1.2);$("zoomOut").onclick=()=>zoom(.83);$("start").onclick=start;$("reset").onclick=reset;$("closeWinner").onclick=()=>$("winner").classList.add("hidden");const openWinnerProfile=()=>{const url=$("winnerAvatar").dataset.profileUrl;if(url)window.open(url,"_blank","noopener,noreferrer");};$("winnerAvatar").onclick=openWinnerProfile;$("winnerAvatar").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openWinnerProfile();}};
 $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"ПРОДОЛЖИТЬ":"ПАУЗА";};
 $("debugToggle").onclick=()=>$("debugPanel").classList.toggle("open");$("topToggle").onclick=()=>$("topPanel").classList.toggle("open");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));
