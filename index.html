@@ -13,17 +13,17 @@
       <div class="top-actions"><button id="debugToggle" class="ghost">DEBUG</button><button id="topToggle" class="ghost">TOP 50</button></div>
     </header>
     <section class="stage">
-      <canvas id="world" aria-label="Игровое поле лабиринта"></canvas>
+      <canvas id="world" aria-label="Вертикальная башня с падающими шариками"></canvas>
       <div class="hud"><span class="pill" id="cameraLabel">КАМЕРА · СВОБОДНАЯ</span><span class="pill" id="zoomLabel">100%</span></div>
       <div class="controls">
         <button id="zoomOut" aria-label="Отдалить">−</button><button id="zoomIn" aria-label="Приблизить">+</button><button id="fit" title="Показать всю карту">⌗</button>
       </div>
-      <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1>9 000 <span>УЧАСТНИКОВ</span></h1><p>Один лабиринт. Тысячи шариков. Только один победитель.</p><button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Сейчас используются тестовые участники</small></div></div>
-      <div class="winner hidden" id="winner"><div class="winner-card"><div class="winner-crown">✦</div><div class="eyebrow">THE LAST BALL STANDING</div><h2>ПОБЕДИТЕЛЬ</h2><div class="winner-avatar" id="winnerAvatar">?</div><b id="winnerName">Участник</b><small id="winnerId"></small><button class="primary" id="closeWinner">ИССЛЕДОВАТЬ КАРТУ</button></div></div>
+      <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1>9 000 <span>УЧАСТНИКОВ</span></h1><p>Вертикальная башня. 9 000 шариков. Один случайный победитель.</p><button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Сейчас используются тестовые участники</small></div></div>
+      <div class="winner hidden" id="winner"><div class="winner-card"><div class="winner-crown">✦</div><div class="eyebrow">THE LUCKY ONE</div><h2>ПОБЕДИТЕЛЬ</h2><div class="winner-avatar" id="winnerAvatar">?</div><b id="winnerName">Участник</b><small id="winnerId"></small><button class="primary" id="closeWinner">ИССЛЕДОВАТЬ КАРТУ</button></div></div>
     </section>
     <footer class="toolbar">
-      <label>КАМЕРА <select id="cameraMode"><option value="free">Свободная</option><option value="last">Последний участник</option><option value="first">Первый участник</option><option value="leaders">Первые участники</option><option value="all">Вся карта</option></select></label>
-      <label class="check"><input type="checkbox" id="allowFly" checked> Вылет за карту</label>
+      <label>КАМЕРА <select id="cameraMode"><option value="free">Свободная</option><option value="last">Первый в падении</option><option value="first">Первый участник</option><option value="leaders">Первые в падении</option><option value="all">Вся карта</option></select></label>
+      <label class="check"><input type="checkbox" id="allowFly" checked> Падение</label>
       <label>СКОРОСТЬ <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
       <button id="pause" class="ghost" disabled>ПАУЗА</button><button id="reset" class="ghost">СБРОС</button>
     </footer>
