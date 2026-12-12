@@ -19,6 +19,15 @@
         <button id="zoomOut" aria-label="Отдалить">−</button><button id="zoomIn" aria-label="Приблизить">+</button><button id="fit" title="Показать всю карту">⌗</button>
       </div>
       <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1><span id="participantCount">8 265</span> <span>УЧАСТНИКОВ</span></h1><p>Вертикальная башня. 8 265 настоящих участников. Один случайный победитель.</p><button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Подключены реальные TikTok-профили и аватарки</small></div></div>
+      <div class="avatar-loader" id="avatarLoader">
+        <div class="loader-card">
+          <div class="loader-orbit">●</div>
+          <div class="loader-title" id="loadingPercent">Загрузка 0.00%</div>
+          <div class="loader-track"><div class="loader-bar" id="loadingBar"></div></div>
+          <div class="loader-count" id="loadingCount">Подготовка аватарок…</div>
+          <button class="primary" id="skipAvatarLoading">ПРОПУСТИТЬ ЗАГРУЗКУ АВАТОРОК</button>
+        </div>
+      </div>
       <div class="winner hidden" id="winner"><div class="winner-card"><div class="winner-crown">✦</div><div class="eyebrow">THE LUCKY ONE</div><h2>ПОБЕДИТЕЛЬ</h2><div class="winner-avatar" id="winnerAvatar">?</div><b id="winnerName">Участник</b><small id="winnerId"></small><button class="primary" id="closeWinner">ИССЛЕДОВАТЬ КАРТУ</button></div></div>
     </section>
     <footer class="toolbar">
