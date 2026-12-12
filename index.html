@@ -9,7 +9,7 @@
   <main class="app">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">●</span><div><b>TIKTOK BALLS</b><small>SUBSCRIBER RACE</small></div></div>
-      <div class="stats"><span><i class="dot live"></i><b id="status">ГОТОВО</b></span><span>В игре <b id="alive">9000</b></span><span>Выбыло <b id="out">0</b></span></div>
+      <div class="stats"><span><i class="dot live"></i><b id="status">ГОТОВО</b></span><span>В игре <b id="alive">8 265</b></span><span>Выбыло <b id="out">0</b></span></div>
       <div class="top-actions"><button id="debugToggle" class="ghost">DEBUG</button><button id="topToggle" class="ghost">TOP 50</button></div>
     </header>
     <section class="stage">
@@ -18,7 +18,7 @@
       <div class="controls">
         <button id="zoomOut" aria-label="Отдалить">−</button><button id="zoomIn" aria-label="Приблизить">+</button><button id="fit" title="Показать всю карту">⌗</button>
       </div>
-      <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1>9 000 <span>УЧАСТНИКОВ</span></h1><p>Вертикальная башня. 9 000 шариков. Один случайный победитель.</p><button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Сейчас используются тестовые участники</small></div></div>
+      <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1><span id="participantCount">8 265</span> <span>УЧАСТНИКОВ</span></h1><p>Вертикальная башня. 8 265 настоящих участников. Один случайный победитель.</p><button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Подключены реальные TikTok-профили и аватарки</small></div></div>
       <div class="winner hidden" id="winner"><div class="winner-card"><div class="winner-crown">✦</div><div class="eyebrow">THE LUCKY ONE</div><h2>ПОБЕДИТЕЛЬ</h2><div class="winner-avatar" id="winnerAvatar">?</div><b id="winnerName">Участник</b><small id="winnerId"></small><button class="primary" id="closeWinner">ИССЛЕДОВАТЬ КАРТУ</button></div></div>
     </section>
     <footer class="toolbar">
@@ -30,13 +30,13 @@
   </main>
   <aside class="panel debug-panel" id="debugPanel">
     <div class="panel-head"><div><b>DEBUG CONSOLE</b><small>События в реальном времени</small></div><button class="close" data-close="debugPanel">×</button></div>
-    <div class="panel-metrics"><div><strong id="debugAlive">9000</strong><small>В игре</small></div><div><strong id="debugOut">0</strong><small>Выбыло</small></div></div>
+    <div class="panel-metrics"><div><strong id="debugAlive">8 265</strong><small>В игре</small></div><div><strong id="debugOut">0</strong><small>Выбыло</small></div></div>
     <input id="debugSearch" class="search" placeholder="Поиск по нику или YouTube ID">
-    <div class="log-head"><span>УЧАСТНИК / YOUTUBE ID</span><span>СОБЫТИЕ</span></div>
+    <div class="log-head"><span>УЧАСТНИК / TIKTOK ID</span><span>СОБЫТИЕ</span></div>
     <div class="log-list" id="logList"><div class="empty">События появятся после запуска</div></div>
   </aside>
   <aside class="panel top-panel" id="topPanel">
-    <div class="panel-head"><div><b>TOP 50</b><small>Первые 50 участников забега</small></div><button class="close" data-close="topPanel">×</button></div>
+    <div class="panel-head"><div><b>TOP 50</b><small>Первые 50 профилей из списка подписчиков</small></div><button class="close" data-close="topPanel">×</button></div>
     <input id="topSearch" class="search" placeholder="Найти участника">
     <div class="top-list" id="topList"></div>
   </aside>
