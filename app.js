@@ -224,7 +224,7 @@ canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);
 canvas.addEventListener("pointermove",e=>{if(drag&&mode==="free"){cam.x=drag.cx-(e.clientX-drag.x)/cam.zoom;cam.y=drag.cy-(e.clientY-drag.y)/cam.zoom;draw();}});
 canvas.addEventListener("pointerup",e=>{if(drag){drag=null;}});
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.12:.89,e.offsetX,e.offsetY);},{passive:false});
-$("skipAvatarLoading").onclick=skipAvatarLoading;$("zoomIn").onclick=()=>zoom(1.2);$("zoomOut").onclick=()=>zoom(.83);$("fit").onclick=fit;$("start").onclick=start;$("reset").onclick=reset;$("closeWinner").onclick=()=>$("winner").classList.add("hidden");
+$("skipAvatarLoading").onclick=skipAvatarLoading;$("startNow").onclick=()=>{$("avatarLoader").classList.add("hidden");start();};$("zoomIn").onclick=()=>zoom(1.2);$("zoomOut").onclick=()=>zoom(.83);$("fit").onclick=fit;$("start").onclick=start;$("reset").onclick=reset;$("closeWinner").onclick=()=>$("winner").classList.add("hidden");
 $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"ПРОДОЛЖИТЬ":"ПАУЗА";};
 $("debugToggle").onclick=()=>$("debugPanel").classList.toggle("open");$("topToggle").onclick=()=>$("topPanel").classList.toggle("open");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));
@@ -242,7 +242,7 @@ async function loadParticipants(){
   if(participants.length!==8265)throw new Error("В базе "+participants.length+" вместо 8265");
   TOTAL=participants.length;makeBalls();$("participantCount").textContent=TOTAL.toLocaleString("ru-RU");
   $("alive").textContent=TOTAL.toLocaleString("ru-RU");$("debugAlive").textContent=TOTAL.toLocaleString("ru-RU");
-  $("start").disabled=false;$("start").textContent="ЗАПУСТИТЬ ИСПЫТАНИЕ";$("status").textContent="ГОТОВО";fit();draw();preloadAllAvatars();
+  $("start").disabled=false;$("startNow").disabled=false;$("start").textContent="ЗАПУСТИТЬ ИСПЫТАНИЕ";$("status").textContent="ГОТОВО";fit();draw();preloadAllAvatars();
  }catch(error){$("status").textContent="ОШИБКА ДАННЫХ";$("start").disabled=true;$("loadingPercent").textContent="Не удалось загрузить список участников";$("skipAvatarLoading").textContent="ЗАКРЫТЬ";console.error("Participants load failed:",error);}
 }
 buildTower();makeBalls();fit();window.addEventListener("resize",resize);resize();loadParticipants();
