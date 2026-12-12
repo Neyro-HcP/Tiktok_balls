@@ -6,11 +6,19 @@ const TOTAL=9000,R=6.1,W=1200,H=5900,G=980;
 const colors=["#ff477e","#25d9d0","#ffc857","#a78bfa","#73d69a","#ff9f43","#67a9ff","#f1f5f9"];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const names=["pixel","shadow","neon","bublik","cat","star","fox","ghost","mango","user"];
-let balls=[],logs=[],pins=[],paddles=[],running=false,paused=false,finished=false,elapsed=0,last=0,raf=0,acc=0;
+let balls=[],logs=[],pins=[],paddles=[],platforms=[],running=false,paused=false,finished=false,elapsed=0,last=0,raf=0,acc=0;
 let cam={x:W/2,y:300,zoom:.65},drag=null,mode="free",speed=1,selected=null;
 let grid=new Map(),cell=R*2.35;
 function buildTower(){
- pins=[];paddles=[];
+ pins=[];paddles=[];platforms=[];
+ // Wide rolling decks create several alternating routes through the tower.
+ for(let level=0;level<9;level++){
+  const y=390+level*570,shift=level%2?170:0;
+  const decks=level%2?[[55,420],[500,1145]]:[[55,700],[780,1145]];
+  for(const [x1,x2] of decks)platforms.push({x1:x1+shift*.15,x2:x2+shift*.15,y:y+rand(-8,8),slope:level%2?.018:-.018});
+  // Short side ramps feed balls toward the next open lane.
+  platforms.push({x1:level%2?80:820,x2:level%2?340:1120,y:y+115,slope:level%2?-.11:.11});
+ }
  // staggered pin fields guide the crowd through a tall pachinko tower
  for(let level=0;level<11;level++){
   const y=520+level*405;
@@ -43,6 +51,11 @@ function draw(){
  ctx.strokeStyle="#263449";ctx.lineWidth=2;ctx.strokeRect(22,0,W-44,H);
  ctx.strokeStyle="#1c2a3c";ctx.lineWidth=1;
  for(let y=0;y<H;y+=100){ctx.beginPath();ctx.moveTo(24,y);ctx.lineTo(W-24,y);ctx.stroke();}
+ // Broad, slightly sloped decks: balls can roll along them before choosing a gap.
+ for(const p of platforms){
+  const y1=p.y-p.slope*(p.x2-p.x1)/2,y2=p.y+p.slope*(p.x2-p.x1)/2;
+  ctx.save();ctx.lineCap="round";ctx.shadowColor="#31c7ff";ctx.shadowBlur=13;ctx.strokeStyle="#238bb8";ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(p.x1,y1);ctx.lineTo(p.x2,y2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#a6efff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x1,y1-3);ctx.lineTo(p.x2,y2-3);ctx.stroke();ctx.restore();
+ }
  // rails and moving paddles
  for(const p of paddles){
   ctx.save();ctx.translate(W/2,p.y);ctx.rotate(p.angle);
@@ -66,6 +79,10 @@ function draw(){
  // Avatar initials remain legible when zoomed in; skip text at overview zoom for speed.
  if(cam.zoom>.78){ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 7px system-ui";ctx.fillStyle="#101827";
   for(const ball of visible){ctx.fillText(ball.name[0].toUpperCase(),ball.x,ball.y+.3);}
+ }
+ // At close zoom, show a compact avatar badge and readable nickname above each visible ball.
+ if(cam.zoom>1.18){ctx.textAlign="left";ctx.textBaseline="middle";ctx.font="bold 10px system-ui";
+  for(const ball of visible){ctx.fillStyle="#fff";ctx.strokeStyle="#07111d";ctx.lineWidth=3;ctx.strokeText(ball.name,ball.x+R+4,ball.y-10);ctx.fillText(ball.name,ball.x+R+4,ball.y-10);}
  }
  ctx.restore();
  $("zoomLabel").textContent=Math.round(cam.zoom*100)+"%";
@@ -102,6 +119,12 @@ function step(dt){
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.x<R+24){b.x=R+24;b.vx=Math.abs(b.vx)*.72;}
   if(b.x>W-R-24){b.x=W-R-24;b.vx=-Math.abs(b.vx)*.72;}
+  // Land on nearby decks and roll along their shallow slope.
+  for(const p of platforms){
+   if(b.x<p.x1-R||b.x>p.x2+R||Math.abs(b.y-p.y)>42)continue;
+   const surface=p.y+p.slope*(b.x-(p.x1+p.x2)/2);
+   if(b.y+R>=surface&&b.y-R<surface+22&&b.vy>=0){b.y=surface-R;b.vy=0;b.vx+=p.slope*G*dt*1.6;b.vx*=.994;}
+  }
   // Local obstacle windows: only inspect nearby pins and one/two paddles.
   const row=Math.floor((b.y-520)/405),col=Math.floor((b.x-75)/69);
   for(let rr=Math.max(0,row-1);rr<=Math.min(10,row+1);rr++){
