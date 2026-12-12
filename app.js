@@ -42,7 +42,7 @@ function makeBalls(){
  logs=[];finishedBalls=[];finishWindowStart=0;aliveCount=TOTAL;eliminatedCount=0;renderLogs();renderTop();updateStats();
 }
 function pumpAvatarQueue(){
- while(avatarActive<18&&avatarQueue.length){
+ while(avatarActive<48&&avatarQueue.length){
   const item=avatarQueue.shift();avatarActive++;
   item.img.onload=()=>{item.loaded=true;avatarActive--;pumpAvatarQueue();};
   item.img.onerror=()=>{item.failed=true;avatarActive--;pumpAvatarQueue();};
@@ -54,8 +54,10 @@ function requestAvatar(url){
  const old=avatarCache.get(url);if(old)return old.loaded?old.img:null;
  if(avatarQueue.length>5000)return null;
  const item={url,img:new Image(),loaded:false,failed:false};
+ item.img.decoding="async";if("fetchPriority" in item.img)item.img.fetchPriority="low";
  avatarCache.set(url,item);avatarQueue.push(item);pumpAvatarQueue();return null;
 }
+function preloadAllAvatars(){for(const p of participants)if(p.avatarUrl)requestAvatar(p.avatarUrl);}
 function size(){return {w:canvas.clientWidth,h:canvas.clientHeight};}
 function screenToWorld(x,y){const s=size();return {x:(x-s.w/2)/cam.zoom+cam.x,y:(y-s.h/2)/cam.zoom+cam.y};}
 function draw(){
@@ -87,7 +89,7 @@ function draw(){
  const a=screenToWorld(0,0),b=screenToWorld(s.w,s.h),visible=[],buckets=new Map(colors.map(color=>[color,[]]));
  for(const ball of balls){if(ball.alive&&ball.x>=a.x-20&&ball.x<=b.x+20&&ball.y>=a.y-20&&ball.y<=b.y+20){visible.push(ball);buckets.get(ball.color).push(ball);}}
  for(const color of colors){const list=buckets.get(color);if(!list.length)continue;ctx.beginPath();for(const ball of list){ctx.moveTo(ball.x+R,ball.y);ctx.arc(ball.x,ball.y,R,0,Math.PI*2);}ctx.fillStyle=color;ctx.fill();}
- if(cam.zoom>.48&&visible.length<=1400){
+ if(visible.length<=9000){
   for(const ball of visible){
    const img=requestAvatar(ball.avatarUrl);ctx.save();ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.clip();
    if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,ball.x-R,ball.y-R,R*2,R*2);
@@ -220,7 +222,7 @@ async function loadParticipants(){
   const list=await response.json(),seen=new Set();participants=[];
   for(const p of list){if(p&&p.id&&!seen.has(String(p.id))){seen.add(String(p.id));participants.push(p);}}
   if(participants.length!==8265)throw new Error("В базе "+participants.length+" вместо 8265");
-  TOTAL=participants.length;makeBalls();$("participantCount").textContent=TOTAL.toLocaleString("ru-RU");
+  TOTAL=participants.length;makeBalls();preloadAllAvatars();$("participantCount").textContent=TOTAL.toLocaleString("ru-RU");
   $("alive").textContent=TOTAL.toLocaleString("ru-RU");$("debugAlive").textContent=TOTAL.toLocaleString("ru-RU");
   $("start").disabled=false;$("start").textContent="ЗАПУСТИТЬ ИСПЫТАНИЕ";$("status").textContent="ГОТОВО";fit();draw();
  }catch(error){$("status").textContent="ОШИБКА ДАННЫХ";$("start").disabled=true;console.error("Participants load failed:",error);}
