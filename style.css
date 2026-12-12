@@ -12,3 +12,6 @@
 .loader-count{font-size:11px;color:var(--muted);margin-bottom:10px}
 .loader-card .primary{width:100%;font-size:11px}
 @keyframes loaderPulse{from{transform:scale(.88);opacity:.7}to{transform:scale(1.08);opacity:1}}
+
+.loader-skip{width:100%;margin-top:4px;font-size:10px;letter-spacing:.5px}
+.loader-card .primary:disabled{opacity:.45;cursor:wait}
