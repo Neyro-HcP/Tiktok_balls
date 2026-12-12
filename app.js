@@ -52,7 +52,7 @@ function pumpAvatarQueue(){
 function requestAvatar(url){
  if(!url)return null;
  const old=avatarCache.get(url);if(old)return old.loaded?old.img:null;
- if(avatarQueue.length>650)return null;
+ if(avatarQueue.length>5000)return null;
  const item={url,img:new Image(),loaded:false,failed:false};
  avatarCache.set(url,item);avatarQueue.push(item);pumpAvatarQueue();return null;
 }
@@ -87,14 +87,14 @@ function draw(){
  const a=screenToWorld(0,0),b=screenToWorld(s.w,s.h),visible=[],buckets=new Map(colors.map(color=>[color,[]]));
  for(const ball of balls){if(ball.alive&&ball.x>=a.x-20&&ball.x<=b.x+20&&ball.y>=a.y-20&&ball.y<=b.y+20){visible.push(ball);buckets.get(ball.color).push(ball);}}
  for(const color of colors){const list=buckets.get(color);if(!list.length)continue;ctx.beginPath();for(const ball of list){ctx.moveTo(ball.x+R,ball.y);ctx.arc(ball.x,ball.y,R,0,Math.PI*2);}ctx.fillStyle=color;ctx.fill();}
- if(cam.zoom>.82&&visible.length<=700){
+ if(cam.zoom>.48&&visible.length<=1400){
   for(const ball of visible){
    const img=requestAvatar(ball.avatarUrl);ctx.save();ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.clip();
    if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,ball.x-R,ball.y-R,R*2,R*2);
    else{ctx.fillStyle=ball.color;ctx.fillRect(ball.x-R,ball.y-R,R*2,R*2);ctx.fillStyle="#101827";ctx.font="bold 8px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((ball.name||"?")[0].toUpperCase(),ball.x,ball.y);}
    ctx.restore();ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.strokeStyle="#ffffffbb";ctx.lineWidth=1.3;ctx.stroke();
   }
- }else if(cam.zoom>.78){
+ }else if(cam.zoom>.48){
   ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 8px system-ui";
   for(const ball of visible){ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,Math.PI*2);ctx.fillStyle=ball.color;ctx.fill();ctx.fillStyle="#101827";ctx.fillText((ball.name||"?")[0].toUpperCase(),ball.x,ball.y);}
  }
@@ -186,8 +186,9 @@ function step(dt){
 function formatTime(t){const m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
 function updateStats(){const n=aliveCount;const out=TOTAL-n;$("alive").textContent=n.toLocaleString("ru-RU");$("out").textContent=out.toLocaleString("ru-RU");$("debugAlive").textContent=n.toLocaleString("ru-RU");$("debugOut").textContent=out.toLocaleString("ru-RU");}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderLogs(){const q=$("debugSearch").value.toLowerCase();$("logList").innerHTML=logs.filter(x=>(x.name+" "+x.username+" "+x.uid).toLowerCase().includes(q)).slice(0,250).map(x=>'<div class="log-row" data-x="'+x.x+'" data-y="'+x.y+'"><span class="mini-avatar" style="background:'+x.color+'">'+(x.name||"?")[0].toUpperCase()+'</span><span class="person"><b>'+esc(x.name)+'</b><small>@'+esc(x.username)+' · TikTok ID '+esc(x.uid)+' · '+formatTime(x.time)+'</small></span><span class="event-tag">'+esc(x.reason)+'</span></div>').join("")||'<div class="empty">Событий пока нет</div>';}
-function renderTop(){const q=$("topSearch").value.toLowerCase();$("topList").innerHTML=balls.slice(0,50).filter(b=>(b.name+" "+b.username+" "+b.uid).toLowerCase().includes(q)).map((b,i)=>'<div class="top-row" data-id="'+b.id+'"><span class="rank">'+String(i+1).padStart(2,"0")+'</span><span class="mini-avatar" style="background:'+b.color+'">'+(b.name||"?")[0].toUpperCase()+'</span><span class="person"><b>'+esc(b.name)+'</b><small>@'+esc(b.username)+' · TikTok ID '+esc(b.uid)+'</small></span></div>').join("");}
+function avatarHtml(p){const url=p.avatarUrl||"";const fallback=esc((p.name||p.nickname||p.username||"?")[0].toUpperCase());return '<span class="mini-avatar" style="background:'+(p.color||"#263449")+'">'+(url?'<img loading="lazy" decoding="async" src="'+esc(url)+'" alt="">':fallback)+'</span>';}
+function renderLogs(){const q=$("debugSearch").value.toLowerCase();$("logList").innerHTML=logs.filter(x=>(x.name+" "+x.username+" "+x.uid).toLowerCase().includes(q)).slice(0,250).map(x=>'<div class="log-row" data-x="'+x.x+'" data-y="'+x.y+'">'+avatarHtml(x)+'<span class="person"><b>'+esc(x.name)+'</b><small>@'+esc(x.username)+' · TikTok ID '+esc(x.uid)+' · '+formatTime(x.time)+'</small></span><span class="event-tag">'+esc(x.reason)+'</span></div>').join("")||'<div class="empty">Событий пока нет</div>';}
+function renderTop(){const q=$("topSearch").value.toLowerCase();$("topList").innerHTML=balls.slice(0,50).filter(b=>(b.name+" "+b.username+" "+b.uid).toLowerCase().includes(q)).map((b,i)=>'<div class="top-row" data-id="'+b.id+'"><span class="rank">'+String(i+1).padStart(2,"0")+'</span>'+avatarHtml(b)+'<span class="person"><b>'+esc(b.name)+'</b><small>@'+esc(b.username)+' · TikTok ID '+esc(b.uid)+'</small></span></div>').join("");}
 function finish(b){running=false;finished=true;cancelAnimationFrame(raf);updateStats();renderLogs();$("status").textContent="ЗАВЕРШЕНО";$("pause").disabled=true;if(b){$("winnerName").textContent=b.name;$("winnerId").textContent="@"+b.username+" · TikTok ID "+b.uid;const el=$("winnerAvatar");el.textContent=(b.name||"?")[0].toUpperCase();el.style.backgroundImage=b.avatarUrl?'url("'+b.avatarUrl.replace(/"/g,"%22")+'")':"none";el.style.backgroundSize="cover";el.style.backgroundPosition="center";$("winner").classList.remove("hidden");cam.x=b.x;cam.y=b.y;}}
 function frame(now){
  if(!running)return;const real=Math.min((now-last)/1000,.05);last=now;
