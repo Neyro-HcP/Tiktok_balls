@@ -15,3 +15,5 @@
 
 .loader-skip{width:100%;margin-top:4px;font-size:10px;letter-spacing:.5px}
 .loader-card .primary:disabled{opacity:.45;cursor:wait}
+
+.start-bottom{margin:0;padding:9px 14px;font-size:10px;white-space:nowrap}
