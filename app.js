@@ -150,7 +150,7 @@ function draw(){
 function addLog(b,reason){logs.unshift({name:b.name,username:b.username,uid:b.uid,reason,time:elapsed,x:b.x,y:b.y,color:b.color,avatarUrl:b.avatarUrl});if(logs.length>9000)logs.pop();if(logs.length<10||logs.length%40===0)renderLogs();}
 function recordTop(b,reason){if(topEntries.some(x=>x.id===b.id))return;topEntries.push({id:b.id,name:b.name,username:b.username,uid:b.uid,color:b.color,avatarUrl:b.avatarUrl,reason});if(topEntries.length>50)topEntries.length=50;renderTop();}
 function eliminate(b,reason){if(!b.alive)return;b.alive=false;lastOut=b;aliveCount--;eliminatedCount++;recordTop(b,reason);addLog(b,reason);}
-function registerCandidate(b){if(!b.alive)return;b.alive=false;lastOut=b;aliveCount--;finishedBalls.push(b);recordTop(b,"ДОШЁЛ ДО ФИНИША");if(!finishWindowStart)finishWindowStart=elapsed;addLog(b,"ДОШЁЛ ДО ФИНИША");if(gameMode==="race"||gameMode==="custom")finish(b);}
+function registerCandidate(b){if(!b.alive||finished)return;b.alive=false;lastOut=b;aliveCount--;finishedBalls.push(b);recordTop(b,"ДОШЁЛ ДО ФИНИША");if(!finishWindowStart)finishWindowStart=elapsed;addLog(b,"ДОШЁЛ ДО ФИНИША");if(gameMode==="race"||gameMode==="custom")finish(b);}
 function collidePin(b,p){
  const dx=b.x-p.x,dy=b.y-p.y,d2=dx*dx+dy*dy,min=R+p.r;
  if(d2>=min*min||d2<.0001)return;
@@ -245,7 +245,7 @@ function frame(now){
  draw();raf=requestAnimationFrame(frame);
 }
 function start(){if(running||!balls.length)return;running=true;paused=false;finished=false;exploring=false;$("gameMode").disabled=true;elapsed=0;acc=0;last=performance.now();mode="leader";$("cameraMode").value="leader";$("avatarLoader").classList.add("hidden");$("welcome").classList.add("hidden");$("winner").classList.add("hidden");$("status").textContent="LIVE";$("pause").disabled=false;$("pause").textContent="ПАУЗА";raf=requestAnimationFrame(frame);}
-function reset(){running=false;paused=false;finished=false;exploring=false;$("gameMode").disabled=false;cancelAnimationFrame(raf);elapsed=0;makeBalls();$("status").textContent="ГОТОВО";$("pause").disabled=true;$("pause").textContent="ПАУЗА";$("winner").classList.add("hidden");$("welcome").classList.remove("hidden");cam={x:W/2,y:360,zoom:.65};draw();}
+function reset(){running=false;paused=false;finished=false;exploring=false;canvas.style.cursor="grab";$("gameMode").disabled=false;cancelAnimationFrame(raf);elapsed=0;makeBalls();$("status").textContent="ГОТОВО";$("pause").disabled=true;$("pause").textContent="ПАУЗА";$("winner").classList.add("hidden");$("welcome").classList.remove("hidden");cam={x:W/2,y:360,zoom:.65};draw();}
 function zoom(f,x=size().w/2,y=size().h/2){const p=screenToWorld(x,y);cam.zoom=clamp(cam.zoom*f,.035,3.8);const q=screenToWorld(x,y);cam.x+=p.x-q.x;cam.y+=p.y-q.y;draw();}
 function setCamera(next){mode=next;$("cameraMode").value=next;if(next==="all")fit();else draw();}
 function setSpeedLabel(){const out=$("speedValue");if(out)out.textContent=Number(targetSpeed).toFixed(3)+"×";}
