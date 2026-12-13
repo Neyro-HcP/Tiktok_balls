@@ -18,7 +18,16 @@
       <div class="controls">
         <button id="cameraFree" title="Свободная камера">✥</button><button id="cameraLeader" title="Следить за лидером">★</button><button id="cameraAll" title="Показать всю карту">⌗</button><button id="zoomOut" aria-label="Отдалить">−</button><button id="zoomIn" aria-label="Приблизить">+</button>
       </div>
-      <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1><span id="participantCount">8 265</span> <span>УЧАСТНИКОВ</span></h1><p>Выживание: побеждает последний оставшийся. Гонка: побеждает первый, кто пересечёт финиш.</p><button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Подключены реальные TikTok-профили и аватарки</small></div></div>
+      <div class="start-overlay" id="welcome"><div class="welcome-card"><div class="eyebrow">LIVE SIMULATION</div><h1><span id="participantCount">8 265</span> <span>УЧАСТНИКОВ</span></h1><p>Выживание: побеждает последний оставшийся. Гонка: побеждает первый, кто пересечёт финиш.</p>
+        <div class="custom-builder hidden" id="customBuilder">
+          <div class="custom-builder-title">СОБЕРИ СВОЮ ГОНКУ</div>
+          <input id="customSearch" class="search custom-search" placeholder="Введи ник или @username" autocomplete="off" spellcheck="false">
+          <div class="custom-results" id="customResults"><div class="custom-empty">Введи ник или @username, чтобы найти участника</div></div>
+          <div class="custom-selected-title">ВЫБРАННЫЕ УЧАСТНИКИ</div>
+          <div class="custom-selected" id="customSelected"></div>
+          <small id="customHint">Добавь хотя бы одного участника, чтобы запустить гонку.</small>
+        </div>
+        <button class="primary" id="start">ЗАПУСТИТЬ ИСПЫТАНИЕ</button><small>Подключены реальные TikTok-профили и аватарки</small></div></div>
       <div class="avatar-loader" id="avatarLoader">
         <div class="loader-card">
           <div class="loader-orbit">●</div>
@@ -31,7 +40,7 @@
       <div class="winner hidden" id="winner"><div class="winner-card"><div class="winner-crown">✦</div><div class="eyebrow">THE LUCKY ONE</div><h2>ПОБЕДИТЕЛЬ</h2><div class="winner-avatar" id="winnerAvatar">?</div><small class="winner-profile-hint">НАЖМИ НА АВАТАРКУ, ЧТОБЫ ОТКРЫТЬ TIKTOK</small><b id="winnerName">Участник</b><small id="winnerId"></small><button class="primary" id="closeWinner">ИССЛЕДОВАТЬ КАРТУ</button></div></div>
     </section>
     <footer class="toolbar">
-      <label>РЕЖИМ <select id="gameMode"><option value="survival">Выживание</option><option value="race">Гонка — первый на финише</option></select></label><label>КАМЕРА <select id="cameraMode"><option value="free">Свободная</option><option value="leader">Лидер гонки</option><option value="all">Вся карта</option></select></label>
+      <label>РЕЖИМ <select id="gameMode"><option value="survival">Выживание</option><option value="race">Гонка — первый на финише</option><option value="custom">Кастомная гонка</option></select></label><label>КАМЕРА <select id="cameraMode"><option value="free">Свободная</option><option value="leader">Лидер гонки</option><option value="all">Вся карта</option></select></label>
       <label class="check"><input type="checkbox" id="allowFly" checked> Падение</label>
       <label class="speed-control">СКОРОСТЬ <input id="speed" type="range" min="0.001" max="4" step="0.001" value="0.35"><b id="speedValue">0.350×</b></label><button id="toggleNames" class="view-toggle">ПОКАЗАТЬ НИКИ</button><button id="toggleAvatars" class="view-toggle active">СКРЫТЬ АВАТАРКИ</button>
       <button id="reset" class="reset-button">↻ СБРОС КАРТЫ</button><button id="startGameBottom" class="primary start-bottom" disabled>▶ ЗАПУСК ИГРЫ</button><button id="pause" class="ghost" disabled>ПАУЗА</button>
