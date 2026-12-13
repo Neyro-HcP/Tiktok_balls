@@ -22,3 +22,27 @@
 .reset-button{background:linear-gradient(110deg,#ffb347,#ff5c69);color:#171019;border:1px solid #ffd08a;border-radius:9px;padding:10px 14px;font-weight:900;box-shadow:0 0 16px #ff875b66;cursor:pointer;white-space:nowrap}.view-toggle{background:#172335;border:1px solid #25d9d0;border-radius:9px;padding:9px 11px;color:#dffcff;font-size:10px;font-weight:800;letter-spacing:.4px;box-shadow:0 0 10px #25d9d033;cursor:pointer}.view-toggle.active{border-color:#ff477e;box-shadow:0 0 12px #ff477e77}.toolbar .reset-button,.toolbar .start-bottom{margin:0}.mini-avatar{border:2px solid transparent;background:linear-gradient(#111925,#111925) padding-box,conic-gradient(#25d9d0,#ff477e,#ffc857,#25d9d0) border-box;box-shadow:0 0 8px #25d9d066}@media(max-width:700px){.toolbar{gap:6px}.toolbar .reset-button{padding:9px 10px;font-size:10px}.toolbar .start-bottom{flex:1}.toolbar .view-toggle{flex:1;min-width:125px}.toolbar .speed-control{flex-basis:100%}}
 
 #winnerAvatar{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}#winnerAvatar:hover{transform:scale(1.06);box-shadow:0 0 24px #25d9d0aa}#winnerAvatar:focus-visible{outline:3px solid #25d9d0;outline-offset:5px}.winner-card .winner-profile-hint{font-size:10px;color:#25d9d0;margin-top:5px}
+
+
+/* Custom race roster */
+canvas{cursor:grab}
+.welcome-card{max-height:92%;overflow:auto;overscroll-behavior:contain}
+.custom-builder{margin:16px 0 8px;padding:13px;text-align:left;border:1px solid #2b405b;border-radius:12px;background:#0b1421}
+.custom-builder-title,.custom-selected-title{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#25d9d0}
+.custom-search{display:block;width:100%;margin:10px 0 8px;padding:11px 12px}
+.custom-results{max-height:176px;overflow:auto;border:1px solid #26384e;border-radius:9px;background:#0a111c;overscroll-behavior:contain}
+.custom-result{width:100%;display:flex;align-items:center;gap:9px;padding:8px 10px;border:0;border-bottom:1px solid #1e2c40;background:transparent;text-align:left;cursor:pointer}
+.custom-result:last-child{border-bottom:0}
+.custom-result:hover{background:#1b2a3e}
+.custom-result .person b{font-size:11px}
+.custom-result .person small{font-size:9px}
+.custom-add-mark{font-size:22px;font-weight:800;color:#25d9d0;padding:0 5px}
+.custom-empty{padding:13px;text-align:center;color:var(--muted);font-size:10px}
+.custom-selected-title{margin:12px 0 7px;color:#ffb5c3}
+.custom-selected{display:flex;flex-wrap:wrap;gap:6px;max-height:100px;overflow:auto}
+.custom-chip{display:flex;align-items:center;gap:6px;max-width:100%;padding:4px 6px 4px 4px;border:1px solid #34465d;border-radius:22px;background:#172335;font-size:10px}
+.custom-chip .mini-avatar{width:23px;height:23px}
+.custom-chip>span:nth-child(2){max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.custom-chip button{width:21px;height:21px;padding:0;border:0;border-radius:50%;background:#3a2634;color:#ff9caf;font-size:16px;line-height:1;cursor:pointer}
+#customHint{display:block;margin-top:9px;color:var(--muted);font-size:10px;line-height:1.45}
+@media(max-width:700px){.welcome-card{padding:17px;width:min(460px,calc(100% - 18px))}.custom-builder{margin:10px 0 6px;padding:10px}.custom-results{max-height:145px}.custom-selected{max-height:82px}.custom-chip>span:nth-child(2){max-width:110px}}
